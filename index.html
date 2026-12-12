@@ -1,47 +1,114 @@
 <!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#102d2b"><meta name="description" content="Sensei Mahjong Solitaire : associe les tuiles et progresse sans limite."><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml"><title>Sensei Mahjong 3D</title>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#102b46">
+<title>Sensei Mahjong</title>
 <style>
-:root{--gold:#f2cf79;--felt:#14504a;--felt2:#0c3835}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#28645b,#102d2b 70%);color:#fff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}.app{max-width:900px;margin:auto;padding:14px}.top{text-align:center}.top h1{margin:4px 0;color:var(--gold);letter-spacing:2px;font-size:clamp(24px,5vw,38px);text-shadow:0 3px 0 #754b20}.sub{color:#d6e6d9;font-size:13px}.stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0}.stat{background:#092724aa;border:1px solid #b99a58;border-radius:12px;padding:8px 15px;min-width:90px;text-align:center}.stat b{display:block;color:var(--gold);font-size:20px}.board-wrap{overflow:auto;padding:14px 8px 24px;border:2px solid #b99a58;border-radius:18px;background:linear-gradient(145deg,#1a5c52,#0b3934);box-shadow:inset 0 0 30px #031d1b,0 12px 28px #0007;touch-action:pan-x pan-y}.board{position:relative;width: min(100%,720px);min-width:540px;height:410px;margin:auto;background:radial-gradient(ellipse,#287568 0%,#145148 65%,#0e3a35 100%);border-radius:12px}.tile{position:absolute;width:48px;height:56px;border-radius:7px;background:linear-gradient(135deg,#fffef0,#e9dfbd);border:1px solid #c5b98f;box-shadow:0 4px 0 #8d805f,0 6px 8px #001d19aa;display:flex;align-items:center;justify-content:center;color:#b52d28;font-size:27px;font-weight:800;text-shadow:0 1px #fff;cursor:pointer;user-select:none;transition:transform .12s,filter .12s;z-index:2}.tile:active{transform:translateY(3px)}.tile.free{outline:2px solid #f6d77e;filter:brightness(1.05)}.tile.blocked{filter:brightness(.76);cursor:not-allowed}.tile.selected{transform:translateY(-9px);outline:3px solid #ffe38b;filter:brightness(1.12);z-index:20}.tile .tiny{position:absolute;bottom:3px;right:5px;font-size:8px;color:#49745c}.tile.green{color:#237b51}.tile.blue{color:#2865a4}.tile.black{color:#343b3a}.controls{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin:15px 0}.btn{border:1px solid #f3d68d;border-radius:12px;padding:11px 17px;background:linear-gradient(#e8c878,#b8873e);color:#2c2416;font-weight:800;font-size:14px;box-shadow:0 4px 0 #795325;cursor:pointer}.btn.secondary{background:linear-gradient(#f8f2d9,#d7c99e)}.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #795325}.message{text-align:center;min-height:28px;color:#ffe5a1;font-weight:650}.help{text-align:center;color:#c7d9d0;font-size:12px;margin:8px}.overlay{position:fixed;inset:0;background:#001b19cc;display:none;align-items:center;justify-content:center;padding:20px;z-index:50}.dialog{background:linear-gradient(145deg,#1d5a50,#0b302d);border:2px solid var(--gold);border-radius:20px;padding:26px;max-width:360px;text-align:center;box-shadow:0 15px 45px #0009}.dialog h2{color:var(--gold)}
-@media(max-width:600px){.app{padding:10px}.board{height:390px}.tile{width:42px;height:50px;font-size:23px}.board-wrap{padding:10px 5px 18px}}
-</style></head><body><main class="app"><header class="top"><h1>🀄 SENSEI MAHJONG</h1><div class="sub">Mahjong Solitaire • Niveaux générés sans limite</div></header>
-<section class="stats"><div class="stat">NIVEAU<b id="level">1</b></div><div class="stat">SCORE<b id="score">0</b></div><div class="stat">TEMPS<b id="time">00:00</b></div><div class="stat">Paires<b id="pairs">0 / 42</b></div></section>
-<div class="board-wrap"><div class="board" id="board"></div></div><div class="message" id="message">Associe deux tuiles identiques et libres !</div>
-<div class="controls"><button class="btn" id="hint">💡 Indice</button><button class="btn secondary" id="shuffle">🔀 Mélanger</button><button class="btn secondary" id="restart">↻ Recommencer</button></div><div class="help">Une tuile est libre si aucun bloc ne la touche à gauche ET à droite, et si aucune tuile ne la recouvre.</div></main>
-<div class="overlay" id="overlay"><div class="dialog"><h2 id="dialogTitle">Bravo !</h2><p id="dialogText">Tu as terminé le niveau.</p><button class="btn" id="next">Niveau suivant</button></div></div>
+:root{--bg:#102b46;--panel:#183b5c;--gold:#ffd36a;--tile:#fff4d6;--ink:#18304a}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#24577b,#102b46 65%);font-family:system-ui,Arial,sans-serif;color:white;text-align:center;padding:18px 12px 30px}
+main{width:min(720px,100%);margin:auto}
+h1{margin:8px 0 4px;font-size:clamp(27px,6vw,40px);color:var(--gold)}
+.sub{margin:0 0 16px;color:#d9e9f5}
+.stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:14px 0}
+.stat{background:var(--panel);border:1px solid #ffffff25;border-radius:12px;padding:9px 15px;min-width:105px}
+.stat b{display:block;color:var(--gold);font-size:20px}
+#message{min-height:28px;margin:10px 0;color:#fff0bf;font-weight:650}
+#board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px auto;max-width:560px}
+.tile{min-height:88px;border:0;border-radius:14px;background:linear-gradient(145deg,#fff9e8,#f1dcae);color:var(--ink);box-shadow:0 5px 0 #b58e50,0 8px 15px #0004;font-size:clamp(30px,8vw,48px);font-weight:700;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;transition:transform .12s,opacity .2s}
+.tile:active{transform:translateY(3px)}
+.tile.hidden{background:linear-gradient(145deg,#2e7194,#174565);color:#f9d777;box-shadow:0 5px 0 #0a2c45}
+.tile.matched{visibility:hidden;pointer-events:none}
+.tile:disabled{cursor:default}
+.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:16px}
+button.action{border:0;border-radius:12px;padding:12px 18px;background:var(--gold);color:#27364a;font-weight:800;font-size:16px}
+button.action.secondary{background:#dceaf5}
+.note{font-size:13px;color:#c6d9e8;margin-top:16px;line-height:1.5}
+@media(min-width:500px){#board{grid-template-columns:repeat(4,minmax(0,1fr))}.tile{min-height:105px}}
+</style>
+</head>
+<body>
+<main>
+<h1>🀄 Sensei Mahjong</h1>
+<p class="sub">Trouve les deux tuiles qui portent le même dessin !</p>
+<div class="stats">
+ <div class="stat">Niveau<b id="level">1</b></div>
+ <div class="stat">Paires trouvées<b id="pairs">0 / 3</b></div>
+ <div class="stat">Coups<b id="moves">0</b></div>
+</div>
+<div id="message" role="status">Niveau 1 : trouve les 3 paires.</div>
+<section id="board" aria-label="Plateau de tuiles"></section>
+<div class="actions">
+ <button class="action" id="restart">Recommencer le niveau</button>
+ <button class="action secondary" id="newgame">Nouvelle partie</button>
+</div>
+<p class="note">Chaque niveau contient des paires garanties. Le nombre de tuiles augmente de 2 à chaque niveau : 6, 8, 10, 12… sans limite de niveaux.</p>
+</main>
 <script>
-const symbols=['🀇','🀈','🀉','🀊','🀋','🀌','🀍','🀎','🀏','🀙','🀚','🀛','🀜','🀝','🀞','🀟','🀠','🀡','🀐','🀑','🀒','🀓','🀔','🀕','🀖','🀗','🀘','🀀','🀁','🀂','🀃','🀄','🀅','🀆','🌸','🌼','🎋','🐉','🀫','🀪','🀩','🀨'];
-let tiles=[],selected=null,score=0,level=Number(localStorage.getItem('senseiLevel')||1),seconds=0,timer=null,locked=false;
-let totalPairs=42;
-const board=document.getElementById('board');
-function layout(){
- // Générateur sans limite : chaque niveau change la silhouette du plateau.
- const a=[], variant=(level-1)%8;
- for(let y=0;y<6;y++)for(let x=0;x<12;x++){
-   const edge=Math.min(x,11-x), row=Math.min(y,5-y);
-   let keep=true;
-   if(variant===1) keep=!(edge===0 && row===0);
-   if(variant===2) keep=!(edge===0 && row<2);
-   if(variant===3) keep=!(edge<2 && row===0);
-   if(variant===4) keep=!(edge===0 && row===2);
-   if(variant===5) keep=!(edge===0 && row===0) && !(edge===1 && row===0);
-   if(variant===6) keep=!(edge===0 && row===1);
-   if(variant===7) keep=!(edge===0 && row===0) && !(edge===0 && row===2);
-   if(keep)a.push({x,y,z:0});
+(() => {
+ const faces = ["🐼","🐯","🦁","🐸","🐵","🐧","🦊","🐨","🐙","🦄","🐢","🦋","🍉","🍓","🍍","🍒","🍀","🌸","⭐","🌙","☀️","🔥","💎","🎁","⚽","🏆","🎯","🚀","🎵","❤️","🌈","🍋","🥑","🍇","🍑","🐬","🦉","🐝","🦖","🐳"];
+ const board = document.getElementById("board");
+ const levelEl = document.getElementById("level");
+ const pairsEl = document.getElementById("pairs");
+ const movesEl = document.getElementById("moves");
+ const message = document.getElementById("message");
+ let level = 1, tiles = [], selected = [], locked = false, moves = 0, matchedPairs = 0;
+ const shuffle = a => { for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} return a; };
+ function pairCount(){ return level + 2; } // Niveau 1 = 3 paires = 6 tuiles
+ function startLevel(){
+   const count = pairCount();
+   const chosen = [];
+   for(let i=0;i<count;i++) chosen.push(faces[i % faces.length]);
+   tiles = shuffle([...chosen,...chosen].map((face,id)=>({id,face,open:false,matched:false})));
+   selected=[]; locked=false; moves=0; matchedPairs=0;
+   render();
+   message.textContent = `Niveau ${level} : trouve les ${count} paires (${count*2} tuiles).`;
  }
- // Les étages supérieurs varient également avec le niveau.
- const width=4+(variant%3), start=6-Math.floor(width/2);
- for(let y=2;y<4;y++)for(let x=start;x<start+width;x++)a.push({x,y,z:1});
- if(variant%2===0)for(let y=2;y<4;y++)for(let x=5;x<7;x++)a.push({x,y,z:2});
- // Garantit toujours un nombre pair de tuiles pour former des paires.
- if(a.length%2)a.pop();
- return a;
-}
-function shuffle(arr){for(let i=arr.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]]}return arr}
-function isFree(t){let same=tiles.filter(q=>q!==t&&q.x===t.x&&q.y===t.y&&q.z>t.z);if(same.length)return false;let left=tiles.some(q=>q.z===t.z&&q.y===t.y&&q.x===t.x-1),right=tiles.some(q=>q.z===t.z&&q.y===t.y&&q.x===t.x+1);return !left||!right}
-function render(){board.innerHTML='';tiles.sort((a,b)=>a.z-b.z).forEach(t=>{let el=document.createElement('button');el.className='tile '+(isFree(t)?'free':'blocked')+(selected===t?' selected':'');el.style.left=(t.x*49+t.z*7+7)+'px';el.style.top=(t.y*57-t.z*7+7)+'px';el.style.zIndex=2+t.z;el.innerHTML=`${t.symbol}<span class="tiny">${t.z?'✦':''}</span>`;el.disabled=!isFree(t)||locked;el.onclick=()=>pick(t);board.appendChild(el)});document.getElementById('score').textContent=score;document.getElementById('pairs').textContent=(totalPairs-tiles.length/2)+' / '+totalPairs;document.getElementById('level').textContent=level;}
-function pick(t){if(locked||!isFree(t))return;if(selected===t){selected=null;render();return}if(!selected){selected=t;render();return}if(selected.symbol===t.symbol){tiles=tiles.filter(q=>q!==selected&&q!==t);score+=100;selected=null;document.getElementById('message').textContent='✨ Belle paire ! Continue !';render();if(!tiles.length)win()}else{let old=selected;selected=t;render();document.getElementById('message').textContent='Ces tuiles ne sont pas identiques.';setTimeout(()=>{if(selected===t){selected=null;render()}},650)}}
-function start(){clearInterval(timer);seconds=0;score=0;selected=null;locked=false;let spots=layout();totalPairs=spots.length/2;let values=[];for(let i=0;i<totalPairs;i++){let s=symbols[i%symbols.length];values.push(s,s)}shuffle(values);tiles=spots.map((p,i)=>({...p,symbol:values[i]}));render();document.getElementById('message').textContent='Associe deux tuiles identiques et libres !';timer=setInterval(()=>{seconds++;document.getElementById('time').textContent=String(Math.floor(seconds/60)).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')},1000)}
-function hint(){let free=tiles.filter(isFree);for(let i=0;i<free.length;i++)for(let j=i+1;j<free.length;j++)if(free[i].symbol===free[j].symbol){selected=free[i];render();let els=board.querySelectorAll('.tile');let target=tiles.indexOf(free[i]);let el=Array.from(els).find(e=>e.textContent.startsWith(free[i].symbol));if(el){el.style.outline='4px solid #8dffb1';setTimeout(()=>{render()},1000)}document.getElementById('message').textContent='Indice : cherche la tuile qui brille !';return}document.getElementById('message').textContent='Aucune paire disponible. Essaie Mélanger.'}
-function win(){clearInterval(timer);document.getElementById('dialogTitle').textContent='🏆 Niveau terminé !';document.getElementById('dialogText').textContent=`Bravo ! Score : ${score} points. Temps : ${document.getElementById('time').textContent}.`;document.getElementById('next').textContent='Niveau suivant';document.getElementById('overlay').style.display='flex';}
-document.getElementById('hint').onclick=hint;document.getElementById('restart').onclick=start;document.getElementById('shuffle').onclick=()=>{let vals=shuffle(tiles.map(t=>t.symbol));tiles.forEach((t,i)=>t.symbol=vals[i]);selected=null;render();document.getElementById('message').textContent='Les tuiles ont été mélangées.'};document.getElementById('next').onclick=()=>{document.getElementById('overlay').style.display='none';level++;localStorage.setItem('senseiLevel',String(level));start()};start();
-</script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));}</script></body></html>
+ function render(){
+   levelEl.textContent=level;
+   pairsEl.textContent=`${matchedPairs} / ${pairCount()}`;
+   movesEl.textContent=moves;
+   board.innerHTML="";
+   board.style.gridTemplateColumns = window.innerWidth < 500 ? `repeat(${Math.min(4, Math.max(3, Math.ceil(Math.sqrt(tiles.length))))}, minmax(0,1fr))` : `repeat(${Math.min(6, Math.max(4, Math.ceil(Math.sqrt(tiles.length))))}, minmax(0,1fr))`;
+   tiles.forEach(tile=>{
+     const b=document.createElement("button");
+     b.className="tile"+(!tile.open&&!tile.matched?" hidden":"")+(tile.matched?" matched":"");
+     b.type="button"; b.disabled=tile.matched || locked || tile.open;
+     b.textContent=tile.matched?"":(tile.open?tile.face:"❔");
+     b.setAttribute("aria-label",tile.open?`Tuile ${tile.face}`:"Tuile cachée");
+     b.addEventListener("click",()=>flip(tile.id));
+     board.appendChild(b);
+   });
+ }
+ function flip(id){
+   if(locked) return;
+   const tile=tiles.find(t=>t.id===id);
+   if(!tile || tile.open || tile.matched) return;
+   tile.open=true; selected.push(tile); render();
+   if(selected.length===2){
+     moves++; movesEl.textContent=moves;
+     const [a,b]=selected;
+     if(a.face===b.face){
+       a.matched=b.matched=true; matchedPairs++; selected=[];
+       render();
+       if(matchedPairs===pairCount()){
+         message.textContent="Bravo ! Toutes les paires sont trouvées 🎉";
+         locked=true;
+         setTimeout(()=>{level++;startLevel();},1100);
+       } else message.textContent="Bien joué ! Ces deux tuiles sont identiques.";
+     } else {
+       locked=true; message.textContent="Ce ne sont pas les mêmes. Réessaie !";
+       setTimeout(()=>{a.open=false;b.open=false;selected=[];locked=false;render();},850);
+     }
+   }
+ }
+ document.getElementById("restart").addEventListener("click",startLevel);
+ document.getElementById("newgame").addEventListener("click",()=>{level=1;startLevel();});
+ window.addEventListener("resize",()=>{if(tiles.length)render();});
+ startLevel();
+})();
+</script>
+</body>
+</html>
